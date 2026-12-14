@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Volleyball Athletik &amp; Jump Tracker</title>
+  <style>
+    :root {
+      --bg: #090b0e;
+      --surface: #12161d;
+      --surface-2: #191f28;
+      --surface-3: #212936;
+      --border: #283140;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.14);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 18px 16px 84px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container { max-width: 960px; margin: 0 auto; }
+
+    /* Top Header & KPI Bar */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h1 { font-size: 1.55rem; font-weight: 750; letter-spacing: -0.02em; }
+    .subtitle { color: var(--text-muted); font-size: 0.9rem; margin-top: 2px; }
+
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); color: #05131d; border-color: var(--accent); }
+    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-danger { color: var(--red); }
+    .btn-danger:hover { border-color: var(--red); }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      margin-top: 4px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .kpi-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+
+    /* Readiness & Sleep Check-in */
+    .checkin-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .checkin-inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
+
+    .field-group input, .field-group select {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      width: 110px;
+    }
+
+    .readiness-badge {
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      max-width: 440px;
+    }
+    .status-green { background: var(--green-soft); color: var(--green); border: 1px solid rgba(52,211,153,0.3); }
+    .status-amber { background: var(--amber-soft); color: var(--amber); border: 1px solid rgba(251,191,36,0.3); }
+    .status-red { background: var(--red-soft); color: var(--red); border: 1px solid rgba(248,113,113,0.3); }
+
+    /* Navigation Tabs */
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Week Strip */
+    .week-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(112px, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .day-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 10px;
+    }
+    .day-pill.gym { border-color: rgba(56, 189, 248, 0.45); }
+    .day-pill.home { border-color: rgba(52, 211, 153, 0.45); }
+    .day-pill.volley { border-color: rgba(167, 139, 250, 0.45); }
+    .day-pill.rest { opacity: 0.72; }
+
+    .day-name { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .day-title { font-size: 0.86rem; font-weight: 700; margin: 2px 0; }
+    .day-tag { font-size: 0.72rem; font-weight: 600; }
+    .gym .day-tag { color: var(--accent); }
+    .home .day-tag { color: var(--green); }
+    .volley .day-tag { color: var(--purple); }
+    .rest .day-tag { color: var(--text-muted); }
+
+    /* Session Cards & Exercise Logging */
+    .session-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .session-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .session-title { font-size: 1.06rem; font-weight: 700; }
+    .session-meta { font-size: 0.83rem; color: var(--text-muted); margin-top: 2px; }
+
+    .loc-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .loc-gym { background: var(--accent-soft); color: var(--accent); }
+    .loc-home { background: var(--green-soft); color: var(--green); }
+
+    .ex-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      transition: opacity 0.15s ease;
+    }
+    .ex-card.done { opacity: 0.58; border-color: rgba(52, 211, 153, 0.35); }
+
+    .ex-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .ex-header input[type="checkbox"] {
+      width: 19px;
+      height: 19px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .ex-main { flex: 1; }
+
+    .ex-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .ex-name { font-weight: 700; font-size: 0.95rem; }
+    .ex-card.done .ex-name { text-decoration: line-through; }
+
+    .ex-target {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .ex-cue { font-size: 0.82rem; color: var(--text-muted); margin-top: 4px; }
+
+    .ex-log-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .ex-log-row input {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 8px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      width: 92px;
+    }
+
+    .ex-log-row input.note-input { width: 170px; flex: 1; min-width: 130px; }
+
+    .last-best {
+      font-size: 0.76rem;
+      color: var(--green);
+      font-weight: 600;
+      margin-left: auto;
+    }
+
+    /* Jump & Metrics Tab */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .form-grid .field-group input { width: 100%; }
+
+    .history-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 14px;
+      font-size: 0.85rem;
+    }
+    .history-table th, .history-table td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .history-table th {
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+    }
+
+    .chart-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    /* Sticky Rest / Isometric Timer Bar */
+    .timer-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 928px;
+      background: rgba(18, 22, 29, 0.96);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      z-index: 50;
+    }
+
+    .timer-display {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .timer-clock {
+      font-variant-numeric: tabular-nums;
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--accent);
+      min-width: 64px;
+    }
+
+    .timer-label { font-size: 0.8rem; color: var(--text-muted); }
+
+    .timer-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+    .timer-presets button {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .timer-presets button:hover { border-color: var(--accent); color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Volleyball Athletik &amp; Jump Tracker</h1>
+        <p class="subtitle">2× Gym + 1× Zuhause · Abgestimmt auf Volleyball am Dienstag &amp; Freitag</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" type="button" onclick="exportData()">Backup (JSON)</button>
+        <button class="btn" type="button" onclick="document.getElementById('import-file').click()">Import</button>
+        <input id="import-file" type="file" accept=".json" style="display:none" onchange="importData(event)" />
+        <button class="btn btn-primary" type="button" onclick="completeWeek()">Woche abschließen</button>
+      </div>
+    </header>
+
+    <!-- KPI OVERVIEW -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Wochen-Fortschritt</div>
+        <div class="kpi-value" id="kpi-progress">0 / 13</div>
+        <div class="kpi-sub" id="kpi-streak">Abgeschlossene Wochen: 0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Aktueller Vertikalsprung</div>
+        <div class="kpi-value" id="kpi-jump">68 cm</div>
+        <div class="kpi-sub" id="kpi-reach">Reichhöhe: 315 cm</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Knie-Status (Patella)</div>
+        <div class="kpi-value" id="kpi-knee">2 / 10</div>
+        <div class="kpi-sub">Ziel: max. 3/10 am Folgetag</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Schlaf-Check</div>
+        <div class="kpi-value" id="kpi-sleep">7.0 h</div>
+        <div class="kpi-sub" id="kpi-sleep-hint">Volle Intensität freigegeben</div>
+      </div>
+    </div>
+
+    <!-- DAILY READINESS & AUTO-REGULATION -->
+    <div class="checkin-bar">
+      <div class="checkin-inputs">
+        <div class="field-group">
+          <label for="input-knee">Knieschmerz heute (0–10)</label>
+          <input id="input-knee" type="number" min="0" max="10" step="1" value="2" oninput="updateReadiness()" />
+        </div>
+        <div class="field-group">
+          <label for="input-sleep">Schlaf letzte Nacht (Std.)</label>
+          <input id="input-sleep" type="number" min="0" max="14" step="0.5" value="7" oninput="updateReadiness()" />
+        </div>
+      </div>
+      <div id="readiness-output" class="readiness-badge status-green">
+        Grünes Licht: Knie ruhig &amp; ausreichend Schlaf – voller Fokus auf Explosivität.
+      </div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab-btn active" type="button" onclick="switchTab('workouts', this)">Trainingsplan &amp; Log</button>
+      <button class="tab-btn" type="button" onclick="switchTab('jumps', this)">Sprungkraft &amp; Verlauf</button>
+      <button class="tab-btn" type="button" onclick="switchTab('rules', this)">Knie- &amp; Spieltags-Regeln</button>
+    </div>
+
+    <!-- TAB 1: WORKOUTS -->
+    <div id="tab-workouts" class="tab-panel active">
+      <div class="week-grid">
+        <div class="day-pill gym"><span class="day-name">Mo</span><span class="day-title">Tag 1: Kraft</span><span class="day-tag">Gym</span></div>
+        <div class="day-pill volley"><span class="day-name">Di</span><span class="day-title">Volleyball</span><span class="day-tag">Halle</span></div>
+        <div class="day-pill rest"><span class="day-name">Mi</span><span class="day-title">Mobility</span><span class="day-tag">Pause</span></div>
+        <div class="day-pill home"><span class="day-name">Do</span><span class="day-title">Tag 2: Sprung</span><span class="day-tag">Zuhause</span></div>
+        <div class="day-pill volley"><span class="day-name">Fr</span><span class="day-title">Volleyball</span><span class="day-tag">Halle</span></div>
+        <div class="day-pill gym"><span class="day-name">Sa</span><span class="day-title">Tag 3: HSR</span><span class="day-tag">Gym</span></div>
+        <div class="day-pill rest"><span class="day-name">So</span><span class="day-title">Frei</span><span class="day-tag">Recovery</span></div>
+      </div>
+
+      <div id="sessions-container"></div>
+    </div>
+
+    <!-- TAB 2: JUMP & STRENGTH PROGRESS -->
+    <div id="tab-jumps" class="tab-panel">
+      <div class="session-card">
+        <div class="session-header">
+          <div>
+            <div class="session-title">Sprungkraft &amp; Reichhöhe eintragen</div>
+            <div class="session-meta">Dokumentiere deine Bestwerte alle 2–3 Wochen (ausgeruht, nach Warm-up)</div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field-group">
+            <label for="jump-date">Datum</label>
+            <input id="jump-date" type="date" />
+          </div>
+          <div class="field-group">
+            <label for="jump-cm">Anlauf-Sprung (cm)</label>
+            <input id="jump-cm" type="number" step="0.5" placeholder="z. B. 69.5" />
+          </div>
+          <div class="field-group">
+            <label for="reach-cm">Max. Reichhöhe (cm)</label>
+            <input id="reach-cm" type="number" step="0.5" placeholder="z. B. 317" />
+          </div>
+          <div class="field-group">
+            <label for="jump-note">Notiz (Schuhe, Gefühl)</label>
+            <input id="jump-note" type="text" placeholder="z. B. Knie 1/10, sehr spritzig" />
+          </div>
+        </div>
+        <button class="btn btn-primary" type="button" onclick="addJumpEntry()">Messwert speichern</button>
+
+        <div class="chart-box">
+          <div style="font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-bottom:8px;">SPRUNGKRAFT-VERLAUF (CM)</div>
+          <svg id="jump-chart" width="100%" height="140" viewBox="0 0 600 140" preserveAspectRatio="none"></svg>
+        </div>
+
+        <table class="history-table">
+          <thead>
+            <tr>
+              <th>Datum</th>
+              <th>Vertikalsprung</th>
+              <th>Reichhöhe</th>
+              <th>Notiz</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="jump-history-body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TAB 3: RULES -->
+    <div id="tab-rules" class="tab-panel">
+      <div class="session-card">
+        <div class="session-header">
+          <div>
+            <div class="session-title">Feste Leitplanken für Knie, Schlaf &amp; Spieltage</div>
+            <div class="session-meta">Damit du im Training nicht mehr grübeln musst</div>
+          </div>
+        </div>
+        <div style="display:grid; gap:12px;">
+          <div class="ex-card">
+            <div class="ex-name" style="color:var(--accent);">1. Pflicht-Warm-up vor Dienstag &amp; Freitag (Halle)</div>
+            <div class="ex-cue">3–4 × 40 Sek. Wall Sit (60° Kniewinkel, 90 Sek. Pause) vor dem Einschlagen. Reduziert die Schmerzhemmung der Patellasehne sofort.</div>
+          </div>
+          <div class="ex-card">
+            <div class="ex-name" style="color:var(--green);">2. Box Jumps: Runtersteigen statt runterspringen</div>
+            <div class="ex-cue">Explosiv hochspringen, leise landen, oben aufrichten und kontrolliert Schritt für Schritt runtersteigen. Runterspringen reizt die Sehne ohne Mehrwert.</div>
+          </div>
+          <div class="ex-card">
+            <div class="ex-name" style="color:var(--amber);">3. Die 24-Stunden-Knie-Regel</div>
+            <div class="ex-cue">Leichtes Ziehen bis 3/10 beim Sport ist okay. Ist der Schmerz am nächsten Morgen höher als gewohnt (4/10+), streiche am Donnerstag Box Jumps &amp; Pogo Hops und mache nur Wall Sits.</div>
+          </div>
+          <div class="ex-card">
+            <div class="ex-name" style="color:var(--purple);">4. Regel nach kurzen Nächten (~4 Std. Schlaf)</div>
+            <div class="ex-cue">Nach einer extrem kurzen Nacht keine Maximalversuche: Arbeitsgewichte um 10–15 % senken, sauber bewegen und abends vor dem Schlafen Gedanken kurz auf Papier auslagern.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STICKY REST / ISOMETRIC TIMER -->
+  <div class="timer-dock">
+    <div class="timer-display">
+      <span class="timer-clock" id="timer-clock">00:40</span>
+      <span class="timer-label" id="timer-status">Timer bereit (Wall Sit / Pause)</span>
+    </div>
+    <div class="timer-presets">
+      <button type="button" onclick="startTimer(40, 'Wall Sit (40s)')">40s Wall Sit</button>
+      <button type="button" onclick="startTimer(90, 'Satzpause (90s)')">90s Pause</button>
+      <button type="button" onclick="startTimer(120, 'Sprung-/Kraftpause (2m)')">2m Pause</button>
+      <button type="button" onclick="stopTimer()">Stop</button>
+    </div>
+  </div>
+
+  <script>
+    const PLAN_DATA = [
+      {
+        id: "mon",
+        title: "Montag — Tag 1: Maximalkraft & Patellasehnen-Basis",
+        meta: "Schwere Last ohne Landeschläge · Mind. 24h Puffer vor Dienstagstraining",
+        loc: "GYM",
+        locClass: "loc-gym",
+        exercises: [
+          { id: "m1", name: "Warm-up: Wall Sit (Isometrie)", target: "4 × 40 Sek.", cue: "60° Kniewinkel, Rücken flach an die Wand – schaltet Sehnenschmerz vor dem Heben ab.", unit: "Sek." },
+          { id: "m2", name: "Kniebeuge (Langhantel) oder Beinpresse", target: "3–4 × 5–6 Wdh.", cue: "2 Sek. kontrolliert runter, aus der unteren Position maximal explosiv nach oben.", unit: "kg" },
+          { id: "m3", name: "Rumänisches Kreuzheben (Langhantel)", target: "3 × 6–8 Wdh.", cue: "Hüfte weit nach hinten schieben, Rücken neutral – Power für die hintere Kette.", unit: "kg" },
+          { id: "m4", name: "Pallof Press am Kabelzug (Anti-Rotation)", target: "3 × 10 / Seite", cue: "Griff vor der Brust gerade rausdrücken und stabil halten – überträgt Kraft in den Schlag.", unit: "kg" },
+          { id: "m5", name: "Latzug breit oder schweres Rudern", target: "3 × 8–10 Wdh.", cue: "Schulterblätter bewusst nach unten/hinten ziehen – stärkt den Zug für den Schlagarm.", unit: "kg" }
+        ]
+      },
+      {
+        id: "thu",
+        title: "Donnerstag — Tag 2: Explosiver Absprung & Elastizität",
+        meta: "Ungestört zuhause · Geringes Volumen, damit die Beine Freitag frisch sind",
+        loc: "ZUHAUSE",
+        locClass: "loc-home",
+        exercises: [
+          { id: "d1", name: "Warm-up: Wall Sit + Sprunggelenk-Mobilisation", target: "3 × 40 Sek.", cue: "Pflicht vor jedem Sprungtraining, damit die Sehne warm und belastbar ist.", unit: "Sek." },
+          { id: "d2", name: "Box Jumps (maximaler Armschwung)", target: "4 × 4 Wdh.", cue: "Explosiv abspringen, leise landen, aufrichten und kontrolliert HERUNTERSTEIGEN.", unit: "cm Box" },
+          { id: "d3", name: "Pogo Hops (reaktiver Bodenkontakt)", target: "3 × 8 Wdh.", cue: "Aus den Sprunggelenken federn wie ein Flummi, Bodenkontakt so kurz wie möglich.", unit: "Wdh." },
+          { id: "d4", name: "Einbeinige Glute Bridge + Side-Lying Leg Raises", target: "3 × 10 / Seite", cue: "Stabilisiert Hüfte und Beinachse, damit das Knie beim Absprung nicht nach innen kippt.", unit: "kg" }
+        ]
+      },
+      {
+        id: "sat",
+        title: "Samstag — Tag 3: Sehnen-Umbau (HSR) & Schlag-Power",
+        meta: "Nach dem Freitagstraining · Sonntag folgt als kompletter Ruhetag",
+        loc: "GYM",
+        locClass: "loc-gym",
+        exercises: [
+          { id: "s1", name: "Beinpresse / Hack Squat (Heavy Slow Resistance)", target: "3 × 6–8 (3-0-3)", cue: "3 Sekunden langsam runter, 3 Sekunden langsam hoch – stärkt die Patellasehnen-Struktur.", unit: "kg" },
+          { id: "s2", name: "Beinbeuger-Maschine (Leg Curl)", target: "3 × 8–10 Wdh.", cue: "Sichert das Gleichgewicht zwischen Oberschenkelvorder- und -rückseite.", unit: "kg" },
+          { id: "s3", name: "Kabelzug-Rotation (High-to-Low Woodchopper)", target: "3 × 8 / Seite", cue: "Aus Hüfte und Brustkorb explosiv diagonal nach unten ziehen – imitiert den Abschlag.", unit: "kg" },
+          { id: "s4", name: "Face Pulls & Überkopf-Trizeps am Kabelzug", target: "3 × 10–12 Wdh.", cue: "Hält die hintere Schulter gesund und gibt dem Schlagarm den letzten Peitschen-Snap.", unit: "kg" }
+        ]
+      }
+    ];
+
+    const STORE_KEY = "vb_tracker_pro_v1";
+
+    let appState = {
+      completedWeeks: 0,
+      knee: 2,
+      sleep: 7,
+      exercises: {},
+      bests: {},
+      jumps: [
+        { date: "2026-12-01", jump: 68, reach: 315, note: "Baseline (Slow-Mo Analyse)" }
+      ]
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          appState = { ...appState, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORE_KEY, JSON.stringify(appState));
+      } catch (e) {}
+    }
+
+    function renderSessions() {
+      const container = document.getElementById("sessions-container");
+      container.innerHTML = "";
+
+      PLAN_DATA.forEach((session) => {
+        const card = document.createElement("section");
+        card.className = "session-card";
+
+        let exHtml = "";
+        session.exercises.forEach((ex) => {
+          const saved = appState.exercises[ex.id] || { done: false, weight: "", reps: "", note: "" };
+          const best = appState.bests[ex.id] ? `Bestwert: ${appState.bests[ex.id]} ${ex.unit}` : "";
+
+          exHtml += `
+            <div class="ex-card ${saved.done ? "done" : ""}" id="card-${ex.id}">
+              <div class="ex-header">
+                <input type="checkbox" ${saved.done ? "checked" : ""} onchange="toggleExercise('${ex.id}', this.checked)" />
+                <div class="ex-main">
+                  <div class="ex-title-row">
+                    <span class="ex-name">${ex.name}</span>
+                    <span class="ex-target">${ex.target}</span>
+                  </div>
+                  <div class="ex-cue">${ex.cue}</div>
+                  <div class="ex-log-row">
+                    <input type="text" placeholder="Last (${ex.unit})" value="${saved.weight || ""}" oninput="updateExField('${ex.id}', 'weight', this.value)" />
+                    <input type="text" placeholder="Sätze/Wdh." value="${saved.reps || ""}" oninput="updateExField('${ex.id}', 'reps', this.value)" />
+                    <input type="text" class="note-input" placeholder="Notiz (z. B. explosiv, Knie 1/10)" value="${saved.note || ""}" oninput="updateExField('${ex.id}', 'note', this.value)" />
+                    <span class="last-best" id="best-${ex.id}">${best}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="session-header">
+            <div>
+              <div class="session-title">${session.title}</div>
+              <div class="session-meta">${session.meta}</div>
+            </div>
+            <span class="loc-pill ${session.locClass}">${session.loc}</span>
+          </div>
+          ${exHtml}
+        `;
+        container.appendChild(card);
+      });
+    }
+
+    function toggleExercise(id, checked) {
+      if (!appState.exercises[id]) appState.exercises[id] = {};
+      appState.exercises[id].done = checked;
+      const card = document.getElementById(`card-${id}`);
+      if (card) card.classList.toggle("done", checked);
+      saveState();
+      updateKPIs();
+    }
+
+    function updateExField(id, field, value) {
+      if (!appState.exercises[id]) appState.exercises[id] = {};
+      appState.exercises[id][field] = value;
+
+      if (field === "weight") {
+        const num = parseFloat(value.replace(",", "."));
+        const prevBest = parseFloat(appState.bests[id] || 0);
+        if (!isNaN(num) && num > prevBest) {
+          appState.bests[id] = num;
+          const unit = findUnit(id);
+          const bestEl = document.getElementById(`best-${id}`);
+          if (bestEl) bestEl.textContent = `Bestwert: ${num} ${unit}`;
+        }
+      }
+      saveState();
+    }
+
+    function findUnit(id) {
+      for (const s of PLAN_DATA) {
+        const found = s.exercises.find((e) => e.id === id);
+        if (found) return found.unit;
+      }
+      return "";
+    }
+
+    function updateKPIs() {
+      const total = PLAN_DATA.reduce((sum, s) => sum + s.exercises.length, 0);
+      const done = Object.values(appState.exercises).filter((e) => e.done).length;
+      document.getElementById("kpi-progress").textContent = `${done} / ${total}`;
+      document.getElementById("kpi-streak").textContent = `Abgeschlossene Wochen: ${appState.completedWeeks}`;
+
+      if (appState.jumps.length > 0) {
+        const latest = appState.jumps[appState.jumps.length - 1];
+        document.getElementById("kpi-jump").textContent = `${latest.jump} cm`;
+        document.getElementById("kpi-reach").textContent = `Reichhöhe: ${latest.reach} cm`;
+      }
+    }
+
+    function updateReadiness() {
+      const knee = parseInt(document.getElementById("input-knee").value || "0", 10);
+      const sleep = parseFloat(document.getElementById("input-sleep").value || "0");
+      appState.knee = knee;
+      appState.sleep = sleep;
+      saveState();
+
+      document.getElementById("kpi-knee").textContent = `${knee} / 10`;
+      document.getElementById("kpi-sleep").textContent = `${sleep} h`;
+
+      const out = document.getElementById("readiness-output");
+      const sleepHint = document.getElementById("kpi-sleep-hint");
+
+      if (knee >= 4) {
+        out.className = "readiness-badge status-red";
+        out.textContent = "Knie-Stopp (4+/10): Heute KEINE Box Jumps, Pogo Hops oder schweren Sprünge. Nur 4×40s Wall Sit & Oberkörper!";
+        sleepHint.textContent = "Sehne heute entlasten";
+      } else if (sleep < 5.5 || knee === 3) {
+        out.className = "readiness-badge status-amber";
+        out.textContent = "Gelbes Licht: Wenig Schlaf oder leichtes Ziehen (3/10) – Gewichte um 10–15 % reduzieren, Fokus auf saubere Technik.";
+        sleepHint.textContent = sleep < 5.5 ? "Wenig Schlaf: Volumen drosseln" : "Knie beobachten (24h-Regel)";
+      } else {
+        out.className = "readiness-badge status-green";
+        out.textContent = "Grünes Licht: Knie ruhig & ausreichend Schlaf – voller Fokus auf Explosivität & Progression.";
+        sleepHint.textContent = "Volle Intensität freigegeben";
+      }
+    }
+
+    function completeWeek() {
+      appState.completedWeeks += 1;
+      Object.keys(appState.exercises).forEach((id) => {
+        appState.exercises[id].done = false;
+      });
+      saveState();
+      renderSessions();
+      updateKPIs();
+    }
+
+    /* Jump Tracking & SVG Chart */
+    function addJumpEntry() {
+      const date = document.getElementById("jump-date").value || new Date().toISOString().slice(0, 10);
+      const jump = parseFloat(document.getElementById("jump-cm").value);
+      const reach = parseFloat(document.getElementById("reach-cm").value) || 0;
+      const note = document.getElementById("jump-note").value.trim();
+
+      if (isNaN(jump) || jump <= 0) return;
+
+      appState.jumps.push({ date, jump, reach, note });
+      appState.jumps.sort((a, b) => a.date.localeCompare(b.date));
+      saveState();
+
+      document.getElementById("jump-cm").value = "";
+      document.getElementById("reach-cm").value = "";
+      document.getElementById("jump-note").value = "";
+
+      renderJumps();
+      updateKPIs();
+    }
+
+    function deleteJump(index) {
+      appState.jumps.splice(index, 1);
+      saveState();
+      renderJumps();
+      updateKPIs();
+    }
+
+    function renderJumps() {
+      const tbody = document.getElementById("jump-history-body");
+      tbody.innerHTML = "";
+      appState.jumps.forEach((item, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${item.date}</td>
+          <td><strong>${item.jump} cm</strong></td>
+          <td>${item.reach ? item.reach + " cm" : "—"}</td>
+          <td style="color:var(--text-muted)">${item.note || "—"}</td>
+          <td style="text-align:right"><button class="btn btn-danger" style="padding:3px 8px;font-size:0.75rem" onclick="deleteJump(${idx})">×</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      renderJumpChart();
+    }
+
+    function renderJumpChart() {
+      const svg = document.getElementById("jump-chart");
+      const data = appState.jumps;
+      if (data.length === 0) {
+        svg.innerHTML = "";
+        return;
+      }
+      const vals = data.map((d) => d.jump);
+      const min = Math.min(...vals) - 2;
+      const max = Math.max(...vals) + 2;
+      const range = max - min || 1;
+
+      const w = 600;
+      const h = 140;
+      const padX = 28;
+      const padY = 20;
+
+      const points = data.map((d, i) => {
+        const x = data.length === 1 ? w / 2 : padX + (i / (data.length - 1)) * (w - padX * 2);
+        const y = h - padY - ((d.jump - min) / range) * (h - padY * 2);
+        return { x, y, val: d.jump };
+      });
+
+      const poly = points.map((p) => `${p.x},${p.y}`).join(" ");
+      let circles = "";
+      points.forEach((p) => {
+        circles += `
+          <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="#38bdf8" />
+          <text x="${p.x}" y="${p.y - 9}" fill="#f8fafc" font-size="11" font-weight="700" text-anchor="middle">${p.val} cm</text>
+        `;
+      });
+
+      svg.innerHTML = `
+        <polyline fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${poly}" />
+        ${circles}
+      `;
+    }
+
+    /* Tabs */
+    function switchTab(tabName, btn) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(`tab-${tabName}`).classList.add("active");
+    }
+
+    /* Timer */
+    let timerInterval = null;
+    let remainingSec = 40;
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer(seconds, label) {
+      clearInterval(timerInterval);
+      remainingSec = seconds;
+      document.getElementById("timer-clock").textContent = formatTime(remainingSec);
+      document.getElementById("timer-status").textContent = label;
+
+      timerInterval = setInterval(() => {
+        remainingSec -= 1;
+        if (remainingSec <= 0) {
+          clearInterval(timerInterval);
+          document.getElementById("timer-clock").textContent = "00:00";
+          document.getElementById("timer-status").textContent = "Fertig! Nächster Satz.";
+          try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(660, ctx.currentTime);
+            osc.connect(ctx.destination);
+            osc.start();
+            osc.stop(ctx.currentTime + 0.25);
+          } catch (e) {}
+          return;
+        }
+        document.getElementById("timer-clock").textContent = formatTime(remainingSec);
+      }, 1000);
+    }
+
+    function stopTimer() {
+      clearInterval(timerInterval);
+      document.getElementById("timer-status").textContent = "Pausiert";
+    }
+
+    /* Export / Import */
+    function exportData() {
+      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `volleyball-tracker-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function importData(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const imported = JSON.parse(e.target.result);
+          appState = { ...appState, ...imported };
+          saveState();
+          initUI();
+        } catch (err) {}
+      };
+      reader.readAsText(file);
+    }
+
+    function initUI() {
+      document.getElementById("input-knee").value = appState.knee;
+      document.getElementById("input-sleep").value = appState.sleep;
+      document.getElementById("jump-date").value = new Date().toISOString().slice(0, 10);
+      renderSessions();
+      renderJumps();
+      updateReadiness();
+      updateKPIs();
+    }
+
+    loadState();
+    initUI();
+  </script>
+</body>
+</html>
